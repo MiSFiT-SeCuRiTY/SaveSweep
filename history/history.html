@@ -1,0 +1,11 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>SaveSweep History</title>
+<link rel="stylesheet" href="../shared.css"><link rel="stylesheet" href="history.css"></head>
+<body class="page">
+<header><img src="../assets/logo.svg" alt="SaveSweep" height="40"><button class="btn" id="clear"><i class="ico" data-i="trash"></i>Clear history</button></header>
+<section class="card"><h2>Session history</h2>
+  <div class="wrap"><table><thead><tr><th>Date</th><th>Status</th><th>Detected</th><th>Unsaved</th><th>Failed</th><th>Already unsaved</th><th>Duration</th><th>Note</th></tr></thead><tbody id="rows"></tbody></table></div>
+  <p class="muted" id="empty" hidden>No sessions recorded yet.</p>
+</section>
+<script src="../shared.js"></script><script src="../modules/storage-manager.js"></script><script src="history.js"></script>
+</body></html>

@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>SaveSweep</title>
+<link rel="stylesheet" href="../shared.css"><link rel="stylesheet" href="popup.css"></head>
+<body class="popup">
+<div class="hdr">
+  <img src="../assets/logo-icon.svg" alt="SaveSweep logo">
+  <div class="brand"><b>Save<span>Sweep</span></b><small id="ver"></small></div>
+  <button class="icon-btn" id="b-history" title="History"><i class="ico" data-i="history"></i></button>
+  <button class="icon-btn" id="b-settings" title="Settings"><i class="ico" data-i="settings"></i></button>
+</div>
+
+<section class="card"><h2>Account</h2><div class="rows">
+  <div class="row"><span><i class="ico" data-i="instagram"></i>Instagram</span><span class="badge muted" id="st-ig">Checking…</span></div>
+  <div class="row"><span><i class="ico" data-i="dashboard"></i>Account</span><span id="st-user">—</span></div>
+  <div class="row"><span><i class="ico" data-i="bookmark"></i>Saved page</span><span class="badge muted" id="st-saved">Checking…</span></div>
+  <div class="ctl2" id="nav-row" hidden><button class="btn small" id="b-nav"><i class="ico" data-i="external"></i>Open saved posts</button></div>
+</div></section>
+
+<div class="stats">
+  <div class="stat s-acc"><b id="n-det">0</b><small>Detected</small></div>
+  <div class="stat s-ok"><b id="n-ok">0</b><small>Unsaved</small></div>
+  <div class="stat s-err"><b id="n-fail">0</b><small>Failed</small></div>
+  <div class="stat"><b id="n-rem">0</b><small>Remaining</small></div>
+</div>
+
+<section class="card"><h2>Progress</h2>
+  <div class="row"><div class="op" id="op">Idle</div><b id="pct">0%</b></div>
+  <div class="bar"><i id="bar"></i></div>
+  <div class="pmeta"><span id="sel">0 selected</span><span><i class="ico" data-i="clock"></i> <span id="eta">—</span></span></div>
+  <div class="msg" id="msg" hidden></div>
+</section>
+
+<section class="card confirm" id="confirm"><div id="confirm-text"></div>
+  <div class="row"><button class="btn small" id="c-no">Cancel</button><button class="btn small primary" id="c-yes">Confirm &amp; start</button></div></section>
+
+<div class="ctl">
+  <button class="btn primary" id="b-start"><i class="ico" data-i="play"></i>START</button>
+  <button class="btn" id="b-pause"><i class="ico" data-i="pause"></i><span>PAUSE</span></button>
+  <button class="btn danger" id="b-stop"><i class="ico" data-i="stop"></i>STOP</button>
+</div>
+<div class="ctl2">
+  <button class="btn small" id="b-sel"><i class="ico" data-i="selection"></i>Select all</button>
+  <button class="btn small" id="b-desel"><i class="ico" data-i="close"></i>Deselect</button>
+  <button class="btn small" id="b-more"><i class="ico" data-i="refresh"></i>Load more</button>
+  <button class="btn small" id="b-retry"><i class="ico" data-i="refresh"></i>Retry failed</button>
+  <button class="btn small" id="b-reset"><i class="ico" data-i="trash"></i>Reset</button>
+</div>
+
+<section class="card"><h2>Configuration</h2><div class="cfg">
+  <label>Delay<select id="c-delay"><option value="slow">Slow · 5–8 s</option><option value="normal">Normal · 3–5 s</option><option value="fast">Fast · 2–3 s</option><option value="custom">Custom…</option></select></label>
+  <label>Batch size<input type="number" id="c-batch" min="1" max="500"></label>
+  <label class="wide" id="custom-row" hidden>Custom delay (seconds, min – max)<span class="row"><input type="number" id="c-min" min="0" step="0.5"><input type="number" id="c-max" min="0" step="0.5"></span></label>
+  <label class="wide">Selection mode<select id="c-mode"><option value="all">Select all detected posts automatically</option><option value="manual">Manual – tick posts on the page</option></select></label>
+</div></section>
+
+<footer><span>Developed by MiSFiT-SeCuRiTY</span><a id="gh" href="#" target="_blank" rel="noopener"><i class="ico" data-i="github"></i> GitHub</a></footer>
+<script src="../shared.js"></script><script src="../modules/storage-manager.js"></script><script src="popup.js"></script>
+</body></html>

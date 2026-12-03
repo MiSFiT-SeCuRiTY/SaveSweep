@@ -1,0 +1,9 @@
+body.page{max-width:620px;margin:0 auto;padding:28px 18px 60px}
+header{display:flex;align-items:center;justify-content:space-between;margin-bottom:18px}
+main{display:grid;gap:14px}
+label{display:grid;gap:5px;margin-bottom:12px;color:var(--muted);font-size:12.5px}
+label select,label input[type=number]{color:var(--text);width:100%}
+.pair{display:flex;gap:8px}.pair input{flex:1}
+label.check{display:flex;align-items:center;gap:9px;color:var(--text);font-size:13px}
+.actions{display:flex;gap:10px;flex-wrap:wrap}.note{font-size:12px;margin:12px 0 0}
+.status{min-height:20px;color:var(--ok);font-weight:600}

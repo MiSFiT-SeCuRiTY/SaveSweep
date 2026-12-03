@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>SaveSweep Settings</title>
+<link rel="stylesheet" href="../shared.css"><link rel="stylesheet" href="settings.css"></head>
+<body class="page">
+<header><img src="../assets/logo.svg" alt="SaveSweep" height="40"><span class="muted" id="ver"></span></header>
+<main>
+<section class="card"><h2>Processing</h2>
+  <label>Default delay<select id="delay"><option value="slow">Slow · 5–8 seconds</option><option value="normal">Normal · 3–5 seconds</option><option value="fast">Fast · 2–3 seconds</option><option value="custom">Custom</option></select></label>
+  <label id="custom" hidden>Custom delay range (seconds)<span class="pair"><input type="number" id="min" min="0" step="0.5"><input type="number" id="max" min="0" step="0.5"></span></label>
+  <label>Batch size (posts per run)<input type="number" id="batch" min="1" max="500"></label>
+  <label>Selection mode<select id="mode"><option value="all">Select all detected posts automatically</option><option value="manual">Manual selection</option></select></label>
+  <p class="muted note">Delays are pacing preferences, not guarantees against Instagram restrictions. SaveSweep stops if Instagram shows a restriction, CAPTCHA or verification screen.</p>
+</section>
+<section class="card"><h2>Safety &amp; interface</h2>
+  <label class="check"><input type="checkbox" id="confirm"> Ask for confirmation before a bulk unsave</label>
+  <label class="check"><input type="checkbox" id="notif"> Show desktop notifications</label>
+  <label>Theme<select id="theme"><option value="dark">Dark</option><option value="light">Light</option></select></label>
+</section>
+<section class="card"><h2>Data</h2>
+  <div class="actions"><button class="btn" id="clear"><i class="ico" data-i="trash"></i>Clear history</button><button class="btn danger" id="reset"><i class="ico" data-i="refresh"></i>Reset settings</button></div>
+  <p class="muted note">Everything is stored locally in chrome.storage.local. No credentials, cookies or tokens are stored, and nothing is sent anywhere.</p>
+</section>
+<div class="status" id="status"></div>
+</main>
+<script src="../shared.js"></script><script src="../modules/storage-manager.js"></script><script src="settings.js"></script>
+</body></html>
