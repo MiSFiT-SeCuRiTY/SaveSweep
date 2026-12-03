@@ -1,0 +1,50 @@
+{
+  "manifest_version": 3,
+  "name": "SaveSweep",
+  "version": "1.0.2",
+  "description": "Bulk-unsave your own Instagram saved posts from the normal Instagram interface. Local-only, no telemetry.",
+  "author": "MiSFiT-SeCuRiTY",
+  "minimum_chrome_version": "102",
+  "permissions": ["storage", "notifications"],
+  "host_permissions": ["https://www.instagram.com/*"],
+  "background": { "service_worker": "background.js" },
+  "action": {
+    "default_title": "SaveSweep",
+    "default_popup": "popup/popup.html",
+    "default_icon": {
+      "16": "assets/extension/icon16.png",
+      "32": "assets/extension/icon32.png",
+      "48": "assets/extension/icon48.png",
+      "128": "assets/extension/icon128.png"
+    }
+  },
+  "icons": {
+    "16": "assets/extension/icon16.png",
+    "32": "assets/extension/icon32.png",
+    "48": "assets/extension/icon48.png",
+    "128": "assets/extension/icon128.png"
+  },
+  "options_page": "settings/settings.html",
+  "content_scripts": [
+    {
+      "matches": ["https://www.instagram.com/*"],
+      "js": [
+        "shared.js",
+        "modules/storage-manager.js",
+        "modules/error-handler.js",
+        "modules/instagram-detector.js",
+        "modules/saved-posts.js",
+        "modules/session-manager.js",
+        "modules/progress-manager.js",
+        "modules/batch-manager.js",
+        "modules/unsave-engine.js",
+        "content.js"
+      ],
+      "css": ["content.css"],
+      "run_at": "document_idle"
+    }
+  ],
+  "content_security_policy": {
+    "extension_pages": "script-src 'self'; object-src 'self'"
+  }
+}

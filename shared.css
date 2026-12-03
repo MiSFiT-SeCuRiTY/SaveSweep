@@ -1,0 +1,22 @@
+:root{--bg:#0B0D12;--bg2:#121620;--card:#171C27;--line:#252C3B;--accent:#FF7A30;--accent2:#FF4D4D;--text:#F5F7FA;--muted:#929AA8;--ok:#36D399;--warn:#FBBF24;--err:#F87171;--r:14px;color-scheme:dark}
+:root[data-theme="light"]{--bg:#F5F7FA;--bg2:#FFFFFF;--card:#FFFFFF;--line:#DDE2EA;--accent:#E8590C;--accent2:#D93636;--text:#0B0D12;--muted:#5C6575;color-scheme:light}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:13px/1.45 "Segoe UI",Inter,system-ui,-apple-system,Arial,sans-serif;-webkit-font-smoothing:antialiased}
+.ico{display:inline-block;width:18px;height:18px;vertical-align:-4px;background:currentColor;-webkit-mask:center/contain no-repeat;mask:center/contain no-repeat;flex:none}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:12px 14px;box-shadow:0 6px 18px rgba(0,0,0,.18)}
+h2{font-size:11px;letter-spacing:.09em;text-transform:uppercase;color:var(--muted);margin:0 0 10px;font-weight:600}
+button,select,input{font:inherit;color:inherit}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;border:1px solid var(--line);background:var(--bg2);color:var(--text);padding:8px 12px;border-radius:10px;cursor:pointer;font-weight:600;transition:transform .12s,background .15s,border-color .15s,opacity .15s}
+.btn:hover:not(:disabled){border-color:var(--accent);transform:translateY(-1px)}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.btn.primary{background:linear-gradient(135deg,var(--accent),var(--accent2));border-color:transparent;color:#fff}
+.btn.danger{color:var(--err)}
+.btn.small{padding:5px 9px;font-size:12px;font-weight:500}
+.icon-btn{display:inline-flex;padding:7px;border-radius:10px;color:var(--muted);cursor:pointer;border:0;background:none;transition:color .15s,background .15s}
+.icon-btn:hover{color:var(--accent);background:var(--bg2)}
+input[type=number],select,input[type=text]{background:var(--bg2);border:1px solid var(--line);border-radius:9px;padding:6px 8px;min-width:0}
+input:focus,select:focus,.btn:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+.badge{display:inline-flex;align-items:center;gap:5px;padding:2px 9px;border-radius:99px;font-size:11.5px;font-weight:600;background:var(--bg2);border:1px solid var(--line)}
+.badge.ok{color:var(--ok)}.badge.warn{color:var(--warn)}.badge.err{color:var(--err)}.badge.muted{color:var(--muted)}
+a{color:var(--accent);text-decoration:none}a:hover{text-decoration:underline}
+.muted{color:var(--muted)}

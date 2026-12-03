@@ -1,0 +1,10 @@
+{
+  "name": "savesweep",
+  "version": "1.0.2",
+  "private": true,
+  "description": "SaveSweep - bulk unsave Instagram saved posts (Chrome/Edge, Manifest V3)",
+  "author": "MiSFiT-SeCuRiTY",
+  "license": "MIT",
+  "scripts": { "test": "node test/run-tests.js" },
+  "devDependencies": { "jsdom": "^24.0.0" }
+}
