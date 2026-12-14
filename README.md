@@ -38,6 +38,14 @@
 - 🛑 **Safety stops**: halts on restrictions, CAPTCHA or verification screens, when offline, or if the grid can't be restored
 - 🎨 **Dark & light themes**: orange-accented, cybersecurity-inspired UI with fully local SVG icons
 
+## 📽️ Tutorial 
+<p align="center">
+  <a href="https://www.youtube.com/watch?v=IFxzim8L-kE">
+    <img src="https://img.youtube.com/vi/IFxzim8L-kE/maxresdefault.jpg" width="800" alt="SaveSweep Tutorial">
+  </a>
+</p>  
+
+
 ## 🚀 Installation (unpacked)
 
 ### 🟢 Google Chrome
