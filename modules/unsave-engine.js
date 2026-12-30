@@ -39,6 +39,22 @@
     return null;
   }
 
+  /** The "also removes it from your collections" dialog: { yes, no } buttons, or null. Both the text and the exact button label must match. */
+  function findCollectionConfirm() {
+    const S = SS.selectors, txt = (e) => (e.textContent || '').trim();
+    for (const yes of document.querySelectorAll('button, [role="button"]')) {
+      if (!S.confirmLabels.includes(txt(yes))) continue;
+      let box = yes.parentElement;
+      for (let i = 0; box && box !== document.body && i < 8; i++, box = box.parentElement) {
+        const t = txt(box);
+        if (t.length > 400) break;
+        if (!S.confirmText.test(t)) continue;
+        return { yes, no: [...box.querySelectorAll('button, [role="button"]')].find((b) => S.cancelLabels.includes(txt(b))) || null };
+      }
+    }
+    return null;
+  }
+
   async function closePost(id) {
     const isOpen = () => SS.detector.currentPostId() === id;
     if (!isOpen()) return true;
@@ -80,7 +96,17 @@
       return { result: 'failed', note, diag, halt: closed ? null : SS.describe('CLOSE_FAILED') };
     }
 
-    const state = opened.state;
+    let state = opened.state;
+    if (!state.saved) {
+      // Instagram first draws some saved posts with the "Save" label and corrects it to "Remove" about half a second later.
+      // Believe "not saved" only if it stays that way.
+      SS.session.setOperation(`Checking post ${id}`);
+      state = (await SS.waitFor(() => {
+        if (SS.detector.currentPostId() !== id) return null;
+        const s = SS.savedPosts.readSaveState();
+        return s && s.saved ? s : null;
+      }, SS.timeouts.settle, 60)) || state;
+    }
     let result, note = '', halt = null, diag = '';
     if (!state.saved) {
       // Control already shows the unsaved state. Only count as success if this extension clicked it earlier.
@@ -91,10 +117,21 @@
       SS.session.setOperation(`Unsaving post ${id}`);
       entry.clicked = true;
       SS.clickElement(state.button);
-      const verified = await SS.waitFor(() => {
-        const s = SS.savedPosts.readSaveState();
-        return s && !s.saved ? s : null;
-      }, SS.timeouts.verify, 60);
+      const isUnsaved = () => { const s = SS.savedPosts.readSaveState(); return s && !s.saved ? s : null; };
+      let verified = await SS.waitFor(() => isUnsaved() || findCollectionConfirm(), SS.timeouts.verify, 60);
+      if (verified && verified.yes) {
+        // The post is in a collection: confirm once, unless STOP was pressed meanwhile.
+        if (!(await gate())) {
+          const c = findCollectionConfirm();
+          if (c && c.no) { SS.clickElement(c.no); await SS.sleep(200); }
+          entry.clicked = false;
+          await closePost(id);
+          return { aborted: true };
+        }
+        const c = findCollectionConfirm();
+        if (c) SS.clickElement(c.yes);
+        verified = await SS.waitFor(isUnsaved, SS.timeouts.verify, 60);
+      }
       if (verified) {
         result = 'success';
       } else {

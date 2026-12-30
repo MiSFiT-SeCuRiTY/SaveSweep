@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.0.3
+- Fix: some saved posts open with a "Save" label that turns into "Remove" about half a second later, so they were skipped as already unsaved. The engine now waits up to 4 s before believing a post is not saved.
+- Fix: posts that are in a collection show a "Remove from saved and collections?" dialog. It is now recognised and confirmed once; STOP cancels it.
+- New: Turkish Instagram UI (`Kaydet` / `Kaldır`, `Kapat`, the collection dialog and restriction messages).
+- RETRY also re-checks skipped posts.
+- 5 new tests (20 in total).
+
 ## 1.0.2
 - Fix: Instagram removes off-screen grid tiles; the engine now only works on tiles currently on the page, scrolls each into view, and auto-scrolls to find remaining selected posts instead of failing them.
 
