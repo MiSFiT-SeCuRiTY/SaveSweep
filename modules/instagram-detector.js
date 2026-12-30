@@ -8,12 +8,17 @@
 
   SS.selectors = {
     postLink: 'a[href*="/p/"], a[href*="/reel/"], a[href*="/tv/"]',
-    saveLabels: ['Save', 'Add to saved'], // aria-label when the post is NOT saved
-    unsaveLabels: ['Remove', 'Unsave', 'Remove from saved', 'Saved'], // aria-label when the post IS saved
-    closeLabels: ['Close'],
+    saveLabels: ['Save', 'Add to saved', 'Kaydet'], // aria-label when the post is NOT saved
+    unsaveLabels: ['Remove', 'Unsave', 'Remove from saved', 'Saved', 'Kaldır', 'Kaydedilenlerden kaldır', 'Kaydedildi'], // aria-label when the post IS saved
+    closeLabels: ['Close', 'Kapat'],
+    // "Remove from saved and collections?" dialog, shown when the post is in a collection
+    confirmText: /koleksiyonlardan kaldır|koleksiyonlardan da kaldır|remove from (saved and )?collections|removed? (it )?from (your |all )?collections/i,
+    confirmLabels: ['Kaldır', 'Remove'],
+    cancelLabels: ['İptal', 'Cancel'],
     restrictionPatterns: [
       /try again later/i, /action blocked/i, /we restrict certain activity/i, /confirm (it'?s|it is) you/i,
-      /suspicious/i, /unusual activity/i, /temporarily (blocked|restricted)/i, /captcha/i, /verify your (identity|account)/i
+      /suspicious/i, /unusual activity/i, /temporarily (blocked|restricted)/i, /captcha/i, /verify your (identity|account)/i,
+      /daha sonra tekrar dene/i, /engellendi/i, /kısıtl/i, /siz olduğunuzu/i, /sen olduğunu/i, /şüpheli/i, /olağan ?dışı/i, /doğrula/i
     ]
   };
 

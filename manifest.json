@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "SaveSweep",
-  "version": "1.0.2",
+  "version": "1.0.3",
   "description": "Bulk-unsave your own Instagram saved posts from the normal Instagram interface. Local-only, no telemetry.",
   "author": "MiSFiT-SeCuRiTY",
   "minimum_chrome_version": "102",

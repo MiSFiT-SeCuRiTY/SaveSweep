@@ -10,7 +10,7 @@
 ![Chrome](https://img.shields.io/badge/Chrome-supported-36D399?style=for-the-badge&logo=googlechrome&logoColor=white)
 ![Edge](https://img.shields.io/badge/Edge-supported-36D399?style=for-the-badge&logo=microsoftedge&logoColor=white)
 ![License](https://img.shields.io/badge/License-MIT-929AA8?style=for-the-badge)
-![Version](https://img.shields.io/badge/version-1.0.2-FF4D4D?style=for-the-badge)
+![Version](https://img.shields.io/badge/version-1.0.3-FF4D4D?style=for-the-badge)
 
 *Built by [MiSFiT-SeCuRiTY](https://github.com/MiSFiT-SeCuRiTY) · sibling of [LikeSweep](https://github.com/MiSFiT-SeCuRiTY/LikeSweep)*
 
@@ -22,13 +22,13 @@
 
 **SaveSweep** is a Chrome / Edge extension that unsaves posts from **your own** Instagram saved list in bulk. It uses your existing logged-in session and clicks the same buttons you would, with no private API calls and no data leaving your browser.
 
-> ⚠️ **Status:** the engine is verified against a local mock page (15 automated tests). Instagram changes its markup often, so treat your first real run as an experiment: start with a **small batch (3–5)** and watch it work.
+> ⚠️ **Status:** the engine is verified against a local mock page (20 automated tests). Instagram changes its markup often, so treat your first real run as an experiment: start with a **small batch (3–5)** and watch it work.
 
 ## ✨ Features
 
 - 🔍 **Smart detection**: finds your saved-posts grid, handles lazy loading, ignores duplicates
 - ☑️ **Selection control**: checkbox on every tile, Select all / Deselect all, auto or manual mode
-- ▶️ **Full controls**: START · PAUSE / RESUME · STOP · RETRY failed · RESET
+- ▶️ **Full controls**: START · PAUSE / RESUME · STOP · RETRY failed + skipped · RESET
 - ⏱️ **Delay presets**: Slow (5–8 s) · Normal (3–5 s) · Fast (2–3 s) · Custom range
 - 📦 **Batch size**: process as many posts per run as you choose
 - ✅ **Verified counting**: a post counts as *Unsaved* only after its bookmark is seen to flip. Otherwise it is marked *Failed* or *Uncertain*
@@ -70,7 +70,7 @@
 6. ▶️ Press **START** and confirm
 7. 🔁 Use **Load more** to scroll and detect more posts, then run another batch
 
-**Tile colours:** 🟢 verified unsaved · 🟡 was already unsaved · 🔴 failed
+**Tile colours:** 🟢 verified unsaved · 🟡 was already unsaved (skipped) · 🔴 failed
 
 ## ⚙️ Configuration
 
@@ -97,12 +97,12 @@
 
 ## ⚠️ Known Limitations
 
-- 🌐 English Instagram UI only (bookmark labels `Remove` / `Save`, `Close`). Edit `SS.selectors` in `modules/instagram-detector.js` for other languages
+- 🌐 English and Turkish Instagram UI only (bookmark labels `Remove` / `Save`, `Kaldır` / `Kaydet`). Edit `SS.selectors` in `modules/instagram-detector.js` for other languages
 - 🐢 Instagram's grid has no unsave button, so each post is opened, unsaved and closed. This is slower by design
 - 🧩 Instagram removes off-screen tiles from the page, so SaveSweep only works on tiles currently rendered and auto-scrolls to find more
 - 👁️ Keep the Instagram tab **visible**. Background tabs are throttled by the browser
 - 🔄 One run at a time; a reload or tab closure interrupts a run (recorded as *interrupted*)
-- 📁 Unsaving from collections other than "All posts" is untested
+- 📁 Unsaving a post that is in a collection also removes it from that collection. Running from a collection page other than "All posts" is untested
 
 ## 🛠️ Troubleshooting
 

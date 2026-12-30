@@ -57,11 +57,21 @@
       if (!location.hash.includes(id)) return;
       const d = document.createElement('div');
       d.id = 'dlg'; d.setAttribute('role', 'dialog');
-      d.innerHTML = `<article><header>@mock_user · ${id}</header>${post.kind === 'nobutton' ? '' : `<button class="bm">${svg(post.saved ? 'Remove' : 'Save')}</button>`}</article><button class="cls">${svg('Close')}</button>`;
+      d.innerHTML = `<article><header>@mock_user · ${id}</header>${post.kind === 'nobutton' ? '' : `<button class="bm">${svg(post.saved && post.kind !== 'late' ? 'Remove' : 'Save')}</button>`}</article><button class="cls">${svg('Close')}</button>`;
       document.body.appendChild(d);
       const bm = d.querySelector('.bm');
+      if (post.kind === 'late' && post.saved) setTimeout(() => { bm.querySelector('svg').setAttribute('aria-label', 'Remove'); }, 180); // real Instagram corrects the label late
       if (bm) bm.addEventListener('click', () => {
         post.unsaveClicks++;
+        if (post.kind === 'collection' && post.saved) {
+          const c = document.createElement('div');
+          c.id = 'cnf'; c.setAttribute('role', 'dialog');
+          c.innerHTML = '<div><h3>Remove from saved and collections?</h3><p>Info</p></div><button class="y">Remove</button><button class="n">Cancel</button>';
+          setTimeout(() => document.body.appendChild(c), 100); // the real dialog also appears a moment later
+          c.querySelector('.n').onclick = () => c.remove();
+          c.querySelector('.y').onclick = () => { post.confirms = (post.confirms || 0) + 1; c.remove(); setTimeout(() => { post.saved = false; const s = bm.querySelector('svg'); if (s) s.setAttribute('aria-label', post.saved ? 'Remove' : 'Save'); }, cfg.unsaveDelay); };
+          return;
+        }
         setTimeout(() => {
           if (post.kind === 'nochange') return;
           post.saved = !post.saved;
@@ -94,6 +104,7 @@
     setKind(id, kind) { const p = posts.get(id); if (p) p.kind = kind; },
     kindOf: (id) => posts.get(id).kind,
     isSaved: (id) => posts.get(id).saved,
+    confirms: (id) => posts.get(id).confirms || 0,
     unsaveClicks: (id) => posts.get(id).unsaveClicks,
     totalUnsaveClicks() { let n = 0; posts.forEach((p) => { n += p.unsaveClicks; }); return n; },
     ids: () => [...posts.keys()]

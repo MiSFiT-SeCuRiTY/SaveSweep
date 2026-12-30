@@ -52,7 +52,7 @@
     $('b-pause').querySelector('.ico').dataset.i = paused ? 'resume' : 'pause'; SS.hydrateIcons($('b-pause'));
     $('b-stop').disabled = !active;
     $('b-sel').disabled = $('b-desel').disabled = $('b-more').disabled = active || !page.onSaved;
-    $('b-retry').disabled = active || (p.failed + p.uncertain) === 0;
+    $('b-retry').disabled = active || (p.failed + p.uncertain + p.skipped) === 0;
     $('b-reset').disabled = active;
   }
   async function refresh() { render(await send('GET_STATUS')); }

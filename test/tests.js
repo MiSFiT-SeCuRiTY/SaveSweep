@@ -9,7 +9,7 @@
 
   async function fresh(count) {
     if (SS.engine.isRunning()) { SS.engine.stop(); await SS.engine.whenDone(); }
-    SS.timeouts.open = 500; SS.timeouts.verify = 400; SS.timeouts.close = 400;
+    SS.timeouts.open = 500; SS.timeouts.settle = 350; SS.timeouts.verify = 400; SS.timeouts.close = 400;
     SS.savedPosts.setSelectionMode('all');
     M.config.autoLoad = false;
     M.reset(count);
@@ -132,6 +132,42 @@
       const p = SS.session.get().processed;
       eq(Object.keys(p).join(','), 'MOCK0005,MOCK0006,MOCK0007', 'only on-screen posts processed');
       eq(SS.session.counts().failed, 0, 'nothing failed as POST_GONE');
+    }],
+    ['post in a collection: confirms once and verifies', async () => {
+      await fresh(); SS.savedPosts.deselectAll();
+      M.setKind('MOCK0001', 'collection'); SS.savedPosts.toggle('MOCK0001'); SS.savedPosts.toggle('MOCK0002');
+      await SS.engine.start(fast()); await SS.engine.whenDone();
+      eq(SS.session.counts().success, 2); eq(M.isSaved('MOCK0001'), false); eq(M.confirms('MOCK0001'), 1); eq(M.confirms('MOCK0002'), 0);
+      ok(!document.getElementById('cnf'), 'dialog closed');
+    }],
+    ['post in a collection: STOP while paused on the dialog cancels', async () => {
+      await fresh(); SS.savedPosts.deselectAll();
+      M.setKind('MOCK0001', 'collection'); SS.savedPosts.toggle('MOCK0001');
+      await SS.engine.start(fast()); await until(() => M.unsaveClicks('MOCK0001') === 1); SS.engine.pause();
+      await sleep(250); SS.engine.stop(); await SS.engine.whenDone();
+      eq(M.isSaved('MOCK0001'), true); eq(M.confirms('MOCK0001'), 0); ok(!document.getElementById('cnf'), 'dialog cancelled');
+    }],
+    ['retry finishes a post that failed before', async () => {
+      await fresh(); SS.savedPosts.deselectAll();
+      M.setKind('MOCK0001', 'nochange'); SS.savedPosts.toggle('MOCK0001');
+      await SS.engine.start(fast()); await SS.engine.whenDone(); eq(SS.session.counts().failed, 1);
+      M.setKind('MOCK0001', 'collection');
+      await SS.engine.retry(fast()); await SS.engine.whenDone();
+      eq(SS.session.counts().success, 1); eq(M.confirms('MOCK0001'), 1);
+    }],
+    ['post drawn as "Save" first, "Remove" later, is unsaved, not skipped', async () => {
+      await fresh(); SS.savedPosts.deselectAll();
+      M.setKind('MOCK0001', 'late'); SS.savedPosts.toggle('MOCK0001'); SS.savedPosts.toggle('MOCK0006');
+      await SS.engine.start(fast()); await SS.engine.whenDone();
+      const p = SS.session.get().processed;
+      eq(p.MOCK0001, 'success'); eq(M.isSaved('MOCK0001'), false); eq(M.unsaveClicks('MOCK0001'), 1);
+      eq(p.MOCK0006, 'skipped'); eq(M.unsaveClicks('MOCK0006'), 0, 'really unsaved post is never clicked');
+    }],
+    ['retry re-checks posts skipped earlier', async () => {
+      await fresh(); SS.savedPosts.deselectAll();
+      M.setKind('MOCK0001', 'late'); SS.session.get().processed.MOCK0001 = 'skipped';
+      await SS.engine.retry(fast()); await SS.engine.whenDone();
+      eq(SS.session.counts().success, 1); eq(M.isSaved('MOCK0001'), false);
     }],
     ['guards: double start, nothing selected, reset', async () => {
       await fresh(); SS.savedPosts.deselectAll();
