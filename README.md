@@ -10,7 +10,7 @@
 ![Chrome](https://img.shields.io/badge/Chrome-supported-36D399?style=for-the-badge&logo=googlechrome&logoColor=white)
 ![Edge](https://img.shields.io/badge/Edge-supported-36D399?style=for-the-badge&logo=microsoftedge&logoColor=white)
 ![License](https://img.shields.io/badge/License-MIT-929AA8?style=for-the-badge)
-![Version](https://img.shields.io/badge/version-1.0.2-FF4D4D?style=for-the-badge)
+![Version](https://img.shields.io/badge/version-1.0.3-FF4D4D?style=for-the-badge)
 
 *Built by [MiSFiT-SeCuRiTY](https://github.com/MiSFiT-SeCuRiTY) · sibling of [LikeSweep](https://github.com/MiSFiT-SeCuRiTY/LikeSweep)*
 
