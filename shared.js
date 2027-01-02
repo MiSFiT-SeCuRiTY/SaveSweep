@@ -4,7 +4,7 @@
   const SS = (G.SaveSweep = G.SaveSweep || {});
 
   SS.NAME = 'SaveSweep';
-  SS.VERSION = '1.0.2';
+  SS.VERSION = '1.0.3';
   SS.DEVELOPER = 'MiSFiT-SeCuRiTY';
   SS.GITHUB_URL = 'https://github.com/MiSFiT-SeCuRiTY';
 
@@ -34,7 +34,7 @@
   SS.isActive = (s) => s === 'running' || s === 'paused';
 
   /* Timeouts (ms). Tests shorten these. */
-  SS.timeouts = { open: 8000, verify: 5000, close: 3000 };
+  SS.timeouts = { open: 8000, verify: 5000, close: 3000, settleSave: 4000 };
 
   SS.getDelayRange = function (settings) {
     const s = Object.assign({}, SS.DEFAULT_SETTINGS, settings || {});
