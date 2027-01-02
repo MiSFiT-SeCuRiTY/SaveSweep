@@ -9,9 +9,9 @@
 
   async function fresh(count) {
     if (SS.engine.isRunning()) { SS.engine.stop(); await SS.engine.whenDone(); }
-    SS.timeouts.open = 500; SS.timeouts.verify = 400; SS.timeouts.close = 400;
+    SS.timeouts.open = 500; SS.timeouts.verify = 400; SS.timeouts.close = 400; SS.timeouts.settleSave = 400;
     SS.savedPosts.setSelectionMode('all');
-    M.config.autoLoad = false;
+    M.config.autoLoad = false; M.config.unsaveDelay = 40; M.config.renderDelay = 30;
     M.reset(count);
     SS.savedPosts.clear();
     SS.session.get().status = 'idle';
@@ -77,14 +77,69 @@
       eq(M.totalUnsaveClicks(), base, 'no clicks after stop'); eq(SS.session.get().status, 'stopped');
       ok(SS.session.get().runDone < 15, 'did not finish batch');
     }],
-    ['retry re-attempts only failed posts', async () => {
+    ['retry re-attempts failed posts and re-checks skipped', async () => {
       await fresh(); await SS.engine.start(fast()); await SS.engine.whenDone();
-      eq(SS.session.counts().failed, 2);
+      eq(SS.session.counts().failed, 2); eq(SS.session.counts().skipped, 1);
       M.setKind('MOCK0009', 'ok');
       const r = await SS.engine.retry(fast()); ok(r.ok, 'retry start'); await SS.engine.whenDone();
       const c = SS.session.counts();
       eq(c.success, 8, 'one more verified success'); eq(c.failed, 1, 'permanently broken post still failed');
+      eq(c.skipped, 1, 'skipped post re-checked but still unsaved');
       eq(M.isSaved('MOCK0009'), false);
+    }],
+    ['late-flipping bookmark is not skipped as already unsaved', async () => {
+      await fresh();
+      SS.timeouts.settleSave = 1500;
+      M.setKind('MOCK0000', 'lateflip'); M.setSaved('MOCK0000', true); M.setLateFlipMs('MOCK0000', 600);
+      SS.savedPosts.deselectAll(); SS.savedPosts.toggle('MOCK0000');
+      const r = await SS.engine.start(fast()); ok(r.ok, 'start'); await SS.engine.whenDone();
+      eq(SS.session.counts().success, 1, 'unsaved after late flip');
+      eq(SS.session.counts().skipped, 0, 'not skipped');
+      eq(M.isSaved('MOCK0000'), false);
+    }],
+    ['genuinely unsaved post is still skipped after settle wait', async () => {
+      await fresh();
+      SS.timeouts.settleSave = 300;
+      SS.savedPosts.deselectAll(); SS.savedPosts.toggle('MOCK0006'); // kind 'already' (unsaved)
+      const r = await SS.engine.start(fast()); ok(r.ok, 'start'); await SS.engine.whenDone();
+      eq(SS.session.counts().skipped, 1);
+      eq(SS.session.counts().success, 0);
+      eq(M.unsaveClicks('MOCK0006'), 0, 'no unsave click');
+    }],
+    ['collection removal dialog is confirmed and post is unsaved', async () => {
+      await fresh();
+      M.setKind('MOCK0000', 'collection'); M.setSaved('MOCK0000', true);
+      SS.savedPosts.deselectAll(); SS.savedPosts.toggle('MOCK0000');
+      const r = await SS.engine.start(fast()); ok(r.ok, 'start'); await SS.engine.whenDone();
+      eq(SS.session.counts().success, 1, 'unsaved');
+      eq(SS.session.counts().failed, 0);
+      eq(M.isSaved('MOCK0000'), false);
+      eq(M.unsaveClicks('MOCK0000'), 1, 'clicked once');
+    }],
+    ['STOP cancels a collection removal dialog', async () => {
+      await fresh();
+      SS.timeouts.verify = 2000;
+      M.config.unsaveDelay = 500; // delay dialog so we can STOP before the engine confirms
+      M.setKind('MOCK0000', 'collection'); M.setSaved('MOCK0000', true);
+      SS.savedPosts.deselectAll(); SS.savedPosts.toggle('MOCK0000');
+      const r = await SS.engine.start(fast({ batchSize: 1 })); ok(r.ok, 'start');
+      await until(() => M.unsaveClicks('MOCK0000') >= 1);
+      await sleep(100);
+      ok(SS.engine.stop(), 'stop');
+      await SS.engine.whenDone();
+      eq(M.isSaved('MOCK0000'), true, 'post still saved (cancelled)');
+      eq(SS.session.get().status, 'stopped');
+      ok(!document.getElementById('coll-dlg'), 'dialog dismissed');
+      M.config.unsaveDelay = 40;
+    }],
+    ['retry re-checks skipped posts and unsaves them when now saved', async () => {
+      await fresh();
+      await SS.engine.start(fast()); await SS.engine.whenDone();
+      eq(SS.session.counts().skipped, 1);
+      M.setKind('MOCK0006', 'ok'); M.setSaved('MOCK0006', true);
+      const r = await SS.engine.retry(fast()); ok(r.ok, 'retry start'); await SS.engine.whenDone();
+      eq(SS.session.get().processed['MOCK0006'], 'success', 'skipped post was rechecked and unsaved');
+      eq(M.isSaved('MOCK0006'), false);
     }],
     ['progress numbers are exact', async () => {
       await fresh(); await SS.engine.start(fast());
