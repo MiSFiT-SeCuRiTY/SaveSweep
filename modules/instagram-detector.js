@@ -86,6 +86,24 @@
         }
       }
       return null;
+    },
+    /** The "Remove from saved and collections?" confirmation dialog, or null. */
+    collectionDialog() {
+      for (const node of document.querySelectorAll('[role="dialog"]')) {
+        const text = (node.textContent || '').trim();
+        if (!text || text.length > 500) continue;
+        if (/remove from saved and collections\?/i.test(text)) return node;
+      }
+      return null;
+    },
+    /** Find a button inside root by its visible text (exact, case-insensitive). */
+    dialogButton(root, labels) {
+      const want = labels.map((l) => l.toLowerCase());
+      for (const btn of root.querySelectorAll('button, [role="button"]')) {
+        const t = (btn.textContent || '').trim().toLowerCase();
+        if (want.includes(t)) return btn;
+      }
+      return null;
     }
   };
 })(globalThis);
