@@ -39,7 +39,23 @@
   function closeDialog() {
     const d = document.getElementById('dlg');
     if (d) d.remove();
+    const cd = document.getElementById('coll-dlg');
+    if (cd) cd.remove();
     if (location.hash) location.hash = '';
+  }
+  function showCollectionDialog(post, bm) {
+    const old = document.getElementById('coll-dlg'); if (old) old.remove();
+    const cd = document.createElement('div');
+    cd.id = 'coll-dlg'; cd.setAttribute('role', 'dialog');
+    cd.innerHTML = '<div><p>Remove from saved and collections?</p><p>This will remove it from all collections.</p>'
+      + '<button class="coll-cancel">Cancel</button><button class="coll-remove">Remove</button></div>';
+    document.body.appendChild(cd);
+    cd.querySelector('.coll-cancel').addEventListener('click', () => { cd.remove(); });
+    cd.querySelector('.coll-remove').addEventListener('click', () => {
+      cd.remove();
+      post.saved = false;
+      const s = bm.querySelector('svg'); if (s) s.setAttribute('aria-label', 'Save');
+    });
   }
   function openPost(id) {
     const post = posts.get(id);
@@ -57,17 +73,24 @@
       if (!location.hash.includes(id)) return;
       const d = document.createElement('div');
       d.id = 'dlg'; d.setAttribute('role', 'dialog');
-      d.innerHTML = `<article><header>@mock_user · ${id}</header>${post.kind === 'nobutton' ? '' : `<button class="bm">${svg(post.saved ? 'Remove' : 'Save')}</button>`}</article><button class="cls">${svg('Close')}</button>`;
+      const initialLabel = post.kind === 'lateflip' ? 'Save' : (post.saved ? 'Remove' : 'Save');
+      d.innerHTML = `<article><header>@mock_user â€¢ ${id}</header>${post.kind === 'nobutton' ? '' : `<button class="bm">${svg(initialLabel)}</button>`}</article><button class="cls">${svg('Close')}</button>`;
       document.body.appendChild(d);
       const bm = d.querySelector('.bm');
       if (bm) bm.addEventListener('click', () => {
         post.unsaveClicks++;
         setTimeout(() => {
           if (post.kind === 'nochange') return;
+          if (post.kind === 'collection' && post.saved) { showCollectionDialog(post, bm); return; }
           post.saved = !post.saved;
           const s = bm.querySelector('svg'); if (s) s.setAttribute('aria-label', post.saved ? 'Remove' : 'Save');
         }, cfg.unsaveDelay);
       });
+      if (post.kind === 'lateflip' && bm) {
+        setTimeout(() => {
+          const s = bm.querySelector('svg'); if (s) s.setAttribute('aria-label', 'Remove');
+        }, post.lateFlipMs || 600);
+      }
       d.querySelector('.cls').addEventListener('click', closeDialog);
     }, cfg.renderDelay);
   }
@@ -92,6 +115,8 @@
     loadMore() { setTimeout(() => addPosts(10), cfg.loadMoreDelay); },
     setRestriction(v) { restriction = !!v; },
     setKind(id, kind) { const p = posts.get(id); if (p) p.kind = kind; },
+    setSaved(id, v) { const p = posts.get(id); if (p) p.saved = !!v; },
+    setLateFlipMs(id, ms) { const p = posts.get(id); if (p) p.lateFlipMs = ms; },
     kindOf: (id) => posts.get(id).kind,
     isSaved: (id) => posts.get(id).saved,
     unsaveClicks: (id) => posts.get(id).unsaveClicks,
@@ -109,3 +134,4 @@
     setTimeout(() => { if (cfg.autoLoad) MockSaved.loadMore(); }, 2500);
   });
 })(window);
+
