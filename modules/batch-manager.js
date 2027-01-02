@@ -5,7 +5,7 @@
   const wanted = (e, retry, tried) => {
     const st = SS.session.get().processed[e.id];
     if (tried && tried.has(e.id)) return false;
-    return retry ? st === 'failed' || st === 'uncertain' : SS.savedPosts.isSelected(e.id) && !st;
+    return retry ? (st === 'failed' || st === 'uncertain' || st === 'skipped') : (SS.savedPosts.isSelected(e.id) && !st);
   };
   SS.batch = {
     /** Number of posts still to do (on screen or not). */
