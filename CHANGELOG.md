@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.0.3
+- Fix: some saved posts briefly show "Save" before settling to "Remove" (observed 510-650 ms). The engine now waits up to 4 s before treating a post as already unsaved.
+- Fix: posts in collections trigger a "Remove from saved and collections?" confirmation. The dialog is now detected and confirmed once (English UI). STOP cancels it. Removing also removes the post from its collection(s).
+- Fix: RETRY now also re-checks posts marked as skipped.
+- Tests: 5 new cases (20 total, `npm test`).
+
 ## 1.0.2
 - Fix: Instagram removes off-screen grid tiles; the engine now only works on tiles currently on the page, scrolls each into view, and auto-scrolls to find remaining selected posts instead of failing them.
 
