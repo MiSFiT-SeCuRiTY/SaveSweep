@@ -80,10 +80,18 @@
       return { result: 'failed', note, diag, halt: closed ? null : SS.describe('CLOSE_FAILED') };
     }
 
-    const state = opened.state;
+    let state = opened.state;
     let result, note = '', halt = null, diag = '';
+    if (!state.saved && !entry.clicked) {
+      // Some saved posts briefly show "Save" before settling to "Remove" (observed 510-650 ms). Wait before trusting it.
+      const settled = await SS.waitFor(() => {
+        const s = SS.savedPosts.readSaveState();
+        return (s && s.saved) ? s : null;
+      }, SS.timeouts.settleSave, 100);
+      if (settled) state = settled;
+    }
     if (!state.saved) {
-      // Control already shows the unsaved state. Only count as success if this extension clicked it earlier.
+      // Control shows the unsaved state. Only count as success if this extension clicked it earlier.
       result = entry.clicked ? 'success' : 'skipped';
       note = entry.clicked ? '' : 'ALREADY_UNSAVED';
     } else {
@@ -91,10 +99,29 @@
       SS.session.setOperation(`Unsaving post ${id}`);
       entry.clicked = true;
       SS.clickElement(state.button);
+      let collectionConfirmed = false;
+      let collectionCancelled = false;
       const verified = await SS.waitFor(() => {
+        const coll = SS.detector.collectionDialog();
+        if (coll && !collectionConfirmed && !collectionCancelled) {
+          if (ctl.stopped) {
+            const cancel = SS.detector.dialogButton(coll, ['Cancel', 'Not now']);
+            if (cancel) SS.clickElement(cancel);
+            collectionCancelled = true;
+            return 'cancelled';
+          }
+          const confirm = SS.detector.dialogButton(coll, ['Remove', 'Unsave']);
+          if (confirm) { collectionConfirmed = true; SS.clickElement(confirm); }
+          return null;
+        }
+        if (collectionCancelled) return 'cancelled';
         const s = SS.savedPosts.readSaveState();
-        return s && !s.saved ? s : null;
-      }, SS.timeouts.verify, 60);
+        return (s && !s.saved) ? s : null;
+      }, SS.timeouts.verify, 100);
+      if (verified === 'cancelled') {
+        await closePost(id);
+        return { aborted: true };
+      }
       if (verified) {
         result = 'success';
       } else {
